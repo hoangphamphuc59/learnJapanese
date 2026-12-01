@@ -243,6 +243,36 @@
       color: var(--muted);
     }
 
+    .quick-downloads {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: -8px 0 18px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      background: #f4f6fa;
+      color: var(--primary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: background 0.14s, border-color 0.14s;
+    }
+
+    .btn-download:hover {
+      background: var(--selected-bg);
+      border-color: var(--selected-border);
+    }
+
     .storage-box {
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -771,6 +801,12 @@
         <div class="dropzone-title">Chọn hoặc kéo thả file từ vựng (.json) vào đây</div>
         <div class="dropzone-sub">Hỗ trợ chọn nhiều file cùng lúc • Kiểm tra an toàn &amp; lưu vào trình duyệt (tối đa 4 MB)</div>
         <input type="file" id="fileInput" accept=".json,application/json" multiple class="hidden" />
+      </div>
+
+      <div class="quick-downloads">
+        <span>Tài nguyên mẫu:</span>
+        <a class="btn-download" href="./README.md" download="README.md">Tải README.md</a>
+        <a class="btn-download" href="./examples.zip" download="examples.zip">Tải thư mục examples (.zip)</a>
       </div>
 
       <div class="storage-box">
