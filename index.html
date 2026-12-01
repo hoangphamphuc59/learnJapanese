@@ -1108,7 +1108,11 @@
         }
         if (storageAvailable) {
           try {
-            window.localStorage.setItem(STORAGE_KEY, serialized);
+            if (nextDecks.length === 0) {
+              window.localStorage.removeItem(STORAGE_KEY);
+            } else {
+              window.localStorage.setItem(STORAGE_KEY, serialized);
+            }
           } catch (_) {
             storageAvailable = false;
             showAlert(
@@ -1121,7 +1125,8 @@
       }
 
       function updateStorageBar() {
-        const bytes = utf16ByteSize(JSON.stringify(savedDecks));
+        const bytes =
+          savedDecks.length === 0 ? 0 : utf16ByteSize(JSON.stringify(savedDecks));
         const pct = Math.min(100, Math.round((bytes / MAX_STORAGE_BYTES) * 100));
         elStorageUsageText.textContent = `${formatBytes(bytes)} / 4 MB (${pct}%)`;
         elStorageFill.style.width = `${pct}%`;
