@@ -1,0 +1,18 @@
+{
+  "title": "Tuần 01 (Phần 1) — Động từ sinh hoạt hàng ngày",
+  "words": [
+    { "kana": "わたし", "kanji": "私", "pos": "Đại từ", "meaning": "Tôi" },
+    { "kana": "ともだち", "kanji": "友達", "pos": "Danh từ", "meaning": "Bạn bè" },
+    { "kana": "おきます", "kanji": "起きます", "pos": "Động từ", "meaning": "Thức dậy" },
+    { "kana": "ねます", "kanji": "寝ます", "pos": "Động từ", "meaning": "Ngủ / Đi ngủ" },
+    { "kana": "はたらきます", "kanji": "働きます", "pos": "Động từ", "meaning": "Làm việc" },
+    { "kana": "やすみます", "kanji": "休みます", "pos": "Động từ", "meaning": "Nghỉ ngơi / Nghỉ làm" },
+    { "kana": "べんきょうします", "kanji": "勉強します", "pos": "Động từ", "meaning": "Học tập" },
+    { "kana": "たべます", "kanji": "食べます", "pos": "Động từ", "meaning": "Ăn" },
+    { "kana": "のみます", "kanji": "飲みます", "pos": "Động từ", "meaning": "Uống" },
+    { "kana": "よみます", "kanji": "読みます", "pos": "Động từ", "meaning": "Đọc" },
+    { "kana": "かきます", "kanji": "書きます", "pos": "Động từ", "meaning": "Viết / Vẽ" },
+    { "kana": "ききます", "kanji": "聞きます", "pos": "Động từ", "meaning": "Nghe / Hỏi" },
+    { "kana": "みます", "kanji": "見ます", "pos": "Động từ", "meaning": "Xem / Nhìn" }
+  ]
+}

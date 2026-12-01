@@ -1,0 +1,21 @@
+{
+  "title": "Tuần 01 (Phần 2) — Thời gian & Danh từ thông dụng",
+  "words": [
+    { "kana": "まいにち", "kanji": "毎日", "pos": "Thời gian", "meaning": "Mỗi ngày" },
+    { "kana": "まいあさ", "kanji": "毎朝", "pos": "Thời gian", "meaning": "Mỗi sáng" },
+    { "kana": "まいばん", "kanji": "毎晩", "pos": "Thời gian", "meaning": "Mỗi tối" },
+    { "kana": "きょう", "kanji": "今日", "pos": "Thời gian", "meaning": "Hôm nay" },
+    { "kana": "あした", "kanji": "明日", "pos": "Thời gian", "meaning": "Ngày mai" },
+    { "kana": "きのう", "kanji": "昨日", "pos": "Thời gian", "meaning": "Hôm qua" },
+    { "kana": "なんじ", "kanji": "何時", "pos": "Thời gian", "meaning": "Mấy giờ" },
+    { "kana": "ごはん", "kanji": "ご飯", "pos": "Danh từ", "meaning": "Cơm / Bữa ăn" },
+    { "kana": "あさごはん", "kanji": "朝ご飯", "pos": "Danh từ", "meaning": "Bữa sáng" },
+    { "kana": "コーヒー", "kanji": "", "pos": "Danh từ", "meaning": "Cà phê" },
+    { "kana": "しんぶん", "kanji": "新聞", "pos": "Danh từ", "meaning": "Báo" },
+    { "kana": "ほん", "kanji": "本", "pos": "Danh từ", "meaning": "Sách" },
+    { "kana": "テレビ", "kanji": "", "pos": "Danh từ", "meaning": "Tivi (TV)" },
+    { "kana": "にほんご", "kanji": "日本語", "pos": "Danh từ", "meaning": "Tiếng Nhật" },
+    { "kana": "はい", "kanji": "", "pos": "Thán từ", "meaning": "Vâng / Đúng vậy" },
+    { "kana": "いいえ", "kanji": "", "pos": "Thán từ", "meaning": "Không / Không phải" }
+  ]
+}

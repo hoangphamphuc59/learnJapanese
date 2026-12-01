@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:;"
+  />
+  <title>Kiểm tra từ vựng tiếng Nhật</title>
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --card: #ffffff;
+      --primary: #1b365d;
+      --primary-hover: #132846;
+      --accent: #b83a2d;
+      --text: #1f242b;
+      --muted: #64707d;
+      --border: #dfe4ea;
+      --selected-bg: #eef4fc;
+      --selected-border: #2b5da8;
+      --correct-bg: #eaf7ef;
+      --correct-border: #218c4e;
+      --correct-text: #166534;
+      --wrong-bg: #fdf0ef;
+      --wrong-border: #c0392b;
+      --wrong-text: #991b1b;
+      --warn-bg: #fff8eb;
+      --warn-border: #f2c97d;
+      --warn-text: #92400e;
+      --shadow: 0 10px 30px rgba(27, 54, 93, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 28px 16px 52px;
+      line-height: 1.5;
+    }
+
+    .jp {
+      font-family: "Yu Gothic", "Meiryo", "Hiragino Sans", "Segoe UI", sans-serif;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 760px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      font-size: 1.32rem;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .brand p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-kanji {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-kanji input {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #eef2f7;
+      color: var(--primary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .btn-danger-outline {
+      background: #fff;
+      color: var(--accent);
+      border: 1px solid #e7b8b3;
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--wrong-bg);
+      border-color: var(--accent);
+    }
+
+    .btn-icon-del {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .btn-icon-del:hover {
+      color: var(--accent);
+      background: var(--wrong-bg);
+      border-color: #f2b8b5;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .alert {
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+      border: 1px solid transparent;
+    }
+
+    .alert.ok {
+      background: var(--correct-bg);
+      border-color: #b7e4c7;
+      color: var(--correct-text);
+    }
+
+    .alert.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .alert.err {
+      background: var(--wrong-bg);
+      border-color: #f2b8b5;
+      color: var(--wrong-text);
+    }
+
+    /* Upload Dropzone */
+    .dropzone {
+      border: 2px dashed #c6d2e1;
+      border-radius: 14px;
+      background: #fafcff;
+      padding: 24px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      margin-bottom: 18px;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--selected-border);
+      background: var(--selected-bg);
+    }
+
+    .dropzone-title {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .dropzone-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .storage-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+    }
+
+    .storage-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 7px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .storage-row strong {
+      color: var(--primary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e9edf2;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1b365d, #3465a4);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .library-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .library-header h2 {
+      font-size: 1.02rem;
+      color: var(--primary);
+    }
+
+    .library-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--selected-border);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 3px 6px;
+    }
+
+    .link-btn:hover {
+      text-decoration: underline;
+    }
+
+    .link-btn.danger {
+      color: var(--accent);
+    }
+
+    .deck-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .deck-empty {
+      text-align: center;
+      padding: 22px 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      background: #fafbfc;
+      border: 1px solid #edf0f5;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    .deck-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      transition: border-color 0.14s, background 0.14s;
+    }
+
+    .deck-item.checked {
+      border-color: var(--selected-border);
+      background: var(--selected-bg);
+    }
+
+    .deck-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .deck-label input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .deck-info {
+      min-width: 0;
+    }
+
+    .deck-title {
+      font-weight: 600;
+      color: var(--text);
+      font-size: 0.96rem;
+      word-break: break-word;
+    }
+
+    .deck-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .library-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 14px;
+      border-top: 1px solid #edf0f5;
+    }
+
+    .selected-summary {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .selected-summary strong {
+      color: var(--primary);
+    }
+
+    /* Quiz View */
+    .stats-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 16px;
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+    }
+
+    .stat-pill {
+      color: var(--muted);
+    }
+
+    .stat-pill strong {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #f0f3f8;
+      color: var(--primary);
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+
+    .word-box {
+      text-align: center;
+      padding: 20px 12px 24px;
+      margin-bottom: 18px;
+      background: #fafbfc;
+      border: 1px dashed #d7dee8;
+      border-radius: 14px;
+    }
+
+    .word-main {
+      font-size: 2.25rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.03em;
+      word-break: break-word;
+    }
+
+    .word-sub {
+      margin-top: 6px;
+      font-size: 0.95rem;
+      color: var(--muted);
+      min-height: 1.4em;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 11px;
+      margin-bottom: 16px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: #9cb5d9;
+      background: #f9fbff;
+    }
+
+    .option-btn.selected {
+      background: var(--selected-bg);
+      border-color: var(--selected-border);
+      box-shadow: 0 0 0 3px rgba(43, 93, 168, 0.12);
+    }
+
+    .option-btn.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-text);
+    }
+
+    .option-btn.wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+      opacity: 0.78;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-key {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      background: #eef1f6;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .option-btn.selected .opt-key {
+      background: var(--selected-border);
+      color: #fff;
+    }
+
+    .option-btn.correct .opt-key {
+      background: var(--correct-border);
+      color: #fff;
+    }
+
+    .option-btn.wrong .opt-key {
+      background: var(--wrong-border);
+      color: #fff;
+    }
+
+    .feedback {
+      min-height: 46px;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.93rem;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      visibility: hidden;
+    }
+
+    .feedback.show {
+      visibility: visible;
+    }
+
+    .feedback.ok {
+      background: var(--correct-bg);
+      color: var(--correct-text);
+      border: 1px solid #b7e4c7;
+    }
+
+    .feedback.warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .feedback.err {
+      background: var(--wrong-bg);
+      color: var(--wrong-text);
+      border: 1px solid #f2b8b5;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .shortcuts {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #edf0f5;
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      justify-content: center;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 2px 6px;
+      font-size: 0.78rem;
+      font-family: inherit;
+      font-weight: 600;
+      color: var(--primary);
+      background: #f1f4f8;
+      border: 1px solid #cfd8e3;
+      border-radius: 5px;
+      box-shadow: 0 1px 0 #cfd8e3;
+    }
+
+    /* Result View */
+    .result-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .result-header h2 {
+      font-size: 1.45rem;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .score-big {
+      font-size: 2.9rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+      margin: 12px 0 6px;
+    }
+
+    .score-sub {
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 20px 0 22px;
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .summary-box .num {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .summary-box.good .num {
+      color: var(--correct-border);
+    }
+
+    .summary-box.miss .num {
+      color: var(--accent);
+    }
+
+    .summary-box .label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .review-section {
+      margin-top: 8px;
+      margin-bottom: 22px;
+    }
+
+    .review-section h3 {
+      font-size: 0.98rem;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .review-list {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .review-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: #fdf6f5;
+      border: 1px solid #f3d2ce;
+      border-radius: 10px;
+      font-size: 0.93rem;
+    }
+
+    .review-word {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .review-kanji {
+      color: var(--muted);
+      font-weight: 400;
+      margin-left: 6px;
+      font-size: 0.88rem;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    @media (max-width: 540px) {
+      .card {
+        padding: 20px 16px;
+      }
+      .word-main {
+        font-size: 1.85rem;
+      }
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Kiểm tra từ vựng tiếng Nhật</h1>
+        <p id="headerSubtitle">Tải file JSON lên một lần — tự động lưu để ôn luyện dài hạn</p>
+      </div>
+      <div class="top-actions">
+        <label class="toggle-kanji" title="Bật nếu muốn luyện nhận mặt chữ Kanji">
+          <input type="checkbox" id="kanjiToggle" />
+          <span>Hiện Kanji</span>
+        </label>
+        <button type="button" class="btn-danger-outline hidden" id="btnEndEarly">Kết thúc sớm</button>
+      </div>
+    </header>
+
+    <!-- Global notice / error -->
+    <div class="alert hidden" id="globalAlert" role="alert"></div>
+
+    <!-- SCREEN 1: LIBRARY & UPLOAD -->
+    <section class="card" id="libraryView">
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Chọn hoặc kéo thả file JSON từ vựng">
+        <div class="dropzone-title">Chọn hoặc kéo thả file từ vựng (.json) vào đây</div>
+        <div class="dropzone-sub">Hỗ trợ chọn nhiều file cùng lúc • Kiểm tra an toàn &amp; lưu vào trình duyệt (tối đa 4 MB)</div>
+        <input type="file" id="fileInput" accept=".json,application/json" multiple class="hidden" />
+      </div>
+
+      <div class="storage-box">
+        <div class="storage-row">
+          <span>Dung lượng đã lưu trong trình duyệt:</span>
+          <strong id="storageUsageText">0 KB / 4 MB</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="storageFill"></div>
+        </div>
+      </div>
+
+      <div class="library-header">
+        <h2>Thư viện bộ từ đã lưu (<span id="deckCount">0</span>)</h2>
+        <div class="library-tools" id="libraryTools">
+          <button type="button" class="link-btn" id="btnSelectAll">Chọn tất cả</button>
+          <button type="button" class="link-btn danger" id="btnClearAll">Xóa tất cả</button>
+        </div>
+      </div>
+
+      <div class="deck-empty" id="deckEmpty">
+        Chưa có bộ từ vựng nào được lưu. Hãy tải file <strong>.json</strong> (ví dụ <code>week-01-vocab.json</code>) để bắt đầu!
+      </div>
+      <ul class="deck-list hidden" id="deckList"></ul>
+
+      <div class="library-footer">
+        <div class="selected-summary" id="selectedSummary">Chưa chọn bộ từ nào</div>
+        <button type="button" class="btn-primary" id="btnStartQuiz" disabled>Bắt đầu kiểm tra</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: QUIZ -->
+    <section class="stats-bar hidden" id="statsBar">
+      <div class="stats-row">
+        <span class="stat-pill">Tổng số từ: <strong id="statTotal">0</strong></span>
+        <span class="stat-pill">Đã làm: <strong id="statDone">0</strong> / <strong id="statTotal2">0</strong></span>
+        <span class="stat-pill">Đúng ngay lần đầu: <strong id="statCorrect">0</strong></span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <main class="card hidden" id="quizView">
+      <div class="question-meta">
+        <span id="questionNumber">Câu 1 / 1</span>
+        <span class="badge hidden" id="wordPos"></span>
+      </div>
+
+      <div class="word-box">
+        <div class="word-main jp" id="wordDisplay">—</div>
+        <div class="word-sub jp" id="wordSub"></div>
+      </div>
+
+      <div class="options" id="optionsContainer" role="radiogroup" aria-label="Các đáp án"></div>
+
+      <div class="feedback" id="feedbackBox" aria-live="polite"></div>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="btnConfirm" disabled>Xác nhận (Enter)</button>
+        <button type="button" class="btn-primary hidden" id="btnNext">Câu tiếp theo (Enter) →</button>
+      </div>
+
+      <div class="shortcuts">
+        <span><kbd>1</kbd>–<kbd>4</kbd> hoặc <kbd>↑</kbd><kbd>↓</kbd> Chọn đáp án</span>
+        <span><kbd>Enter</kbd> Xác nhận / Sang câu tiếp theo</span>
+      </div>
+    </main>
+
+    <!-- SCREEN 3: RESULT -->
+    <section class="card hidden" id="resultView">
+      <div class="result-header">
+        <h2 id="resultTitle">Kết quả kiểm tra</h2>
+        <div class="score-big" id="scoreDisplay">0 / 0</div>
+        <p class="score-sub" id="scoreSubtitle"></p>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-box good">
+          <div class="num" id="resCorrect">0</div>
+          <div class="label">Đúng ngay lần đầu</div>
+        </div>
+        <div class="summary-box">
+          <div class="num" id="resAttempted">0</div>
+          <div class="label">Tổng số câu đã làm</div>
+        </div>
+        <div class="summary-box miss">
+          <div class="num" id="resUnanswered">0</div>
+          <div class="label">Số câu chưa làm</div>
+        </div>
+      </div>
+
+      <div class="review-section hidden" id="reviewSection">
+        <h3>Các từ cần ôn lại (đã chọn sai ở lần đầu):</h3>
+        <ul class="review-list" id="reviewList"></ul>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" class="btn-secondary" id="btnBackLibrary">← Về thư viện</button>
+        <button type="button" class="btn-secondary hidden" id="btnRetryWrong">Ôn lại các từ làm sai</button>
+        <button type="button" class="btn-primary" id="btnRestart">Làm lại (Trộn mới)</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "jp_vocab_decks_v1";
+      const MAX_STORAGE_BYTES = 4 * 1024 * 1024; // 4 MB an toàn dưới trần ~5 MB của localStorage
+      const MAX_WORDS_PER_FILE = 2000;
+      const MAX_STR_LEN = 200;
+
+      // Trạng thái thư viện
+      let savedDecks = [];
+      let selectedDeckIds = new Set();
+      let storageAvailable = true;
+
+      // Trạng thái bài kiểm tra hiện tại
+      let activeScreen = "library"; // "library" | "quiz" | "result"
+      let sessionPool = [];         // Toàn bộ từ gốc của lượt thi (dùng để lấy đáp án nhiễu)
+      let deck = [];                // Danh sách câu hỏi đang chạy (đã trộn)
+      let currentIndex = 0;
+      let currentOptions = [];
+      let selectedOptionIndex = null;
+      let wrongOptionIndices = new Set();
+      let currentAttempted = false;
+      let currentHadMistake = false;
+      let currentSolved = false;
+      let attemptedCount = 0;
+      let correctFirstTryCount = 0;
+      let wrongWords = [];
+
+      // DOM elements
+      const elHeaderSubtitle = document.getElementById("headerSubtitle");
+      const elGlobalAlert = document.getElementById("globalAlert");
+      const elKanjiToggle = document.getElementById("kanjiToggle");
+      const elBtnEndEarly = document.getElementById("btnEndEarly");
+
+      const elLibraryView = document.getElementById("libraryView");
+      const elDropzone = document.getElementById("dropzone");
+      const elFileInput = document.getElementById("fileInput");
+      const elStorageUsageText = document.getElementById("storageUsageText");
+      const elStorageFill = document.getElementById("storageFill");
+      const elDeckCount = document.getElementById("deckCount");
+      const elLibraryTools = document.getElementById("libraryTools");
+      const elBtnSelectAll = document.getElementById("btnSelectAll");
+      const elBtnClearAll = document.getElementById("btnClearAll");
+      const elDeckEmpty = document.getElementById("deckEmpty");
+      const elDeckList = document.getElementById("deckList");
+      const elSelectedSummary = document.getElementById("selectedSummary");
+      const elBtnStartQuiz = document.getElementById("btnStartQuiz");
+
+      const elStatsBar = document.getElementById("statsBar");
+      const elQuizView = document.getElementById("quizView");
+      const elStatTotal = document.getElementById("statTotal");
+      const elStatTotal2 = document.getElementById("statTotal2");
+      const elStatDone = document.getElementById("statDone");
+      const elStatCorrect = document.getElementById("statCorrect");
+      const elProgressFill = document.getElementById("progressFill");
+      const elQuestionNumber = document.getElementById("questionNumber");
+      const elWordPos = document.getElementById("wordPos");
+      const elWordDisplay = document.getElementById("wordDisplay");
+      const elWordSub = document.getElementById("wordSub");
+      const elOptionsContainer = document.getElementById("optionsContainer");
+      const elFeedbackBox = document.getElementById("feedbackBox");
+      const elBtnConfirm = document.getElementById("btnConfirm");
+      const elBtnNext = document.getElementById("btnNext");
+
+      const elResultView = document.getElementById("resultView");
+      const elResultTitle = document.getElementById("resultTitle");
+      const elScoreDisplay = document.getElementById("scoreDisplay");
+      const elScoreSubtitle = document.getElementById("scoreSubtitle");
+      const elResCorrect = document.getElementById("resCorrect");
+      const elResAttempted = document.getElementById("resAttempted");
+      const elResUnanswered = document.getElementById("resUnanswered");
+      const elReviewSection = document.getElementById("reviewSection");
+      const elReviewList = document.getElementById("reviewList");
+      const elBtnBackLibrary = document.getElementById("btnBackLibrary");
+      const elBtnRetryWrong = document.getElementById("btnRetryWrong");
+      const elBtnRestart = document.getElementById("btnRestart");
+
+      // Utilities
+      function utf16ByteSize(str) {
+        return str.length * 2;
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function showAlert(type, message) {
+        elGlobalAlert.className = `alert ${type}`;
+        elGlobalAlert.textContent = message;
+      }
+
+      function hideAlert() {
+        elGlobalAlert.className = "alert hidden";
+        elGlobalAlert.textContent = "";
+      }
+
+      function shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function deduplicateWords(words) {
+        const seen = new Set();
+        const unique = [];
+        for (const w of words) {
+          const key = `${w.kana}||${w.meaning}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            unique.push(w);
+          }
+        }
+        return unique;
+      }
+
+      function countDistinctMeanings(words) {
+        const meanings = new Set();
+        for (const w of words) meanings.add(w.meaning);
+        return meanings.size;
+      }
+
+      // Strict schema validator & sanitizer (anti-XSS & anti-prototype-pollution)
+      function validateAndSanitizeDeck(raw, fallbackTitle) {
+        if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+          throw new Error("Cấu trúc gốc của file JSON phải là một object.");
+        }
+        if (!Array.isArray(raw.words)) {
+          throw new Error('File JSON thiếu mảng "words".');
+        }
+        if (raw.words.length === 0) {
+          throw new Error('Mảng "words" đang rỗng.');
+        }
+        if (raw.words.length > MAX_WORDS_PER_FILE) {
+          throw new Error(`Mỗi file chỉ hỗ trợ tối đa ${MAX_WORDS_PER_FILE} từ.`);
+        }
+
+        const rawTitle =
+          typeof raw.title === "string" && raw.title.trim().length > 0
+            ? raw.title.trim().slice(0, MAX_STR_LEN)
+            : fallbackTitle.slice(0, MAX_STR_LEN);
+
+        const cleanWords = [];
+        for (let i = 0; i < raw.words.length; i++) {
+          const item = raw.words[i];
+          if (typeof item !== "object" || item === null || Array.isArray(item)) {
+            continue;
+          }
+          if (typeof item.kana !== "string" || typeof item.meaning !== "string") {
+            continue;
+          }
+          const kana = item.kana.trim().slice(0, MAX_STR_LEN);
+          const meaning = item.meaning.trim().slice(0, MAX_STR_LEN);
+          if (!kana || !meaning) continue;
+
+          const kanji =
+            typeof item.kanji === "string"
+              ? item.kanji.trim().slice(0, MAX_STR_LEN)
+              : "";
+          const pos =
+            typeof item.pos === "string"
+              ? item.pos.trim().slice(0, 80)
+              : "";
+
+          cleanWords.push({ kana, kanji, pos, meaning });
+        }
+
+        const uniqueWords = deduplicateWords(cleanWords);
+        if (countDistinctMeanings(uniqueWords) < 4) {
+          throw new Error(
+            "Bộ từ cần ít nhất 4 từ có nghĩa khác nhau để tạo 4 đáp án trắc nghiệm."
+          );
+        }
+
+        return {
+          id: `deck_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          title: rawTitle,
+          words: uniqueWords
+        };
+      }
+
+      // LocalStorage layer
+      function loadDecksFromStorage() {
+        try {
+          const rawStr = window.localStorage.getItem(STORAGE_KEY);
+          if (!rawStr) {
+            savedDecks = [];
+            return;
+          }
+          const parsed = JSON.parse(rawStr);
+          if (!Array.isArray(parsed)) {
+            savedDecks = [];
+            return;
+          }
+          const validated = [];
+          for (const d of parsed) {
+            try {
+              const clean = validateAndSanitizeDeck(d, "Bộ từ đã lưu");
+              if (typeof d.id === "string" && d.id.trim()) {
+                clean.id = d.id.trim().slice(0, 64);
+              }
+              validated.push(clean);
+            } catch (_) {
+              // Bỏ qua mục hỏng nếu có
+            }
+          }
+          savedDecks = validated;
+        } catch (_) {
+          storageAvailable = false;
+          savedDecks = [];
+          showAlert(
+            "warn",
+            "Trình duyệt đang hạn chế localStorage (ví dụ chế độ Ẩn danh). Bạn vẫn có thể tải file và làm bài trong phiên này, nhưng dữ liệu sẽ không được lưu lại sau khi đóng tab."
+          );
+        }
+      }
+
+      function persistDecks(nextDecks) {
+        const serialized = JSON.stringify(nextDecks);
+        const totalBytes = utf16ByteSize(serialized);
+        if (totalBytes > MAX_STORAGE_BYTES) {
+          throw new Error(
+            `Tổng dung lượng lưu trữ (${formatBytes(totalBytes)}) vượt quá mức an toàn 4 MB. Hãy xóa bớt bộ từ cũ trước khi tải thêm.`
+          );
+        }
+        if (storageAvailable) {
+          try {
+            window.localStorage.setItem(STORAGE_KEY, serialized);
+          } catch (_) {
+            storageAvailable = false;
+            showAlert(
+              "warn",
+              "Không thể ghi vào localStorage trên trình duyệt này. Bộ từ vẫn sẵn sàng cho phiên học hiện tại."
+            );
+          }
+        }
+        savedDecks = nextDecks;
+      }
+
+      function updateStorageBar() {
+        const bytes = utf16ByteSize(JSON.stringify(savedDecks));
+        const pct = Math.min(100, Math.round((bytes / MAX_STORAGE_BYTES) * 100));
+        elStorageUsageText.textContent = `${formatBytes(bytes)} / 4 MB (${pct}%)`;
+        elStorageFill.style.width = `${pct}%`;
+      }
+
+      // Library UI
+      function renderLibrary() {
+        updateStorageBar();
+        elDeckCount.textContent = String(savedDecks.length);
+
+        const hasDecks = savedDecks.length > 0;
+        elDeckEmpty.classList.toggle("hidden", hasDecks);
+        elDeckList.classList.toggle("hidden", !hasDecks);
+        elLibraryTools.classList.toggle("hidden", !hasDecks);
+
+        // Xóa các id không còn tồn tại
+        const validIds = new Set(savedDecks.map((d) => d.id));
+        for (const id of [...selectedDeckIds]) {
+          if (!validIds.has(id)) selectedDeckIds.delete(id);
+        }
+
+        elDeckList.textContent = "";
+        for (const d of savedDecks) {
+          const li = document.createElement("li");
+          li.className = "deck-item";
+          if (selectedDeckIds.has(d.id)) li.classList.add("checked");
+
+          const label = document.createElement("label");
+          label.className = "deck-label";
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = selectedDeckIds.has(d.id);
+          checkbox.addEventListener("change", () => {
+            if (checkbox.checked) {
+              selectedDeckIds.add(d.id);
+            } else {
+              selectedDeckIds.delete(d.id);
+            }
+            renderLibrary();
+          });
+
+          const info = document.createElement("div");
+          info.className = "deck-info";
+
+          const titleDiv = document.createElement("div");
+          titleDiv.className = "deck-title jp";
+          titleDiv.textContent = d.title;
+
+          const metaDiv = document.createElement("div");
+          metaDiv.className = "deck-meta";
+          const sizeBytes = utf16ByteSize(JSON.stringify(d));
+          metaDiv.textContent = `${d.words.length} từ • ${formatBytes(sizeBytes)}`;
+
+          info.appendChild(titleDiv);
+          info.appendChild(metaDiv);
+          label.appendChild(checkbox);
+          label.appendChild(info);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-icon-del";
+          delBtn.textContent = "Xóa";
+          delBtn.addEventListener("click", () => deleteDeck(d.id));
+
+          li.appendChild(label);
+          li.appendChild(delBtn);
+          elDeckList.appendChild(li);
+        }
+
+        const merged = getSelectedMergedWords();
+        if (selectedDeckIds.size === 0) {
+          elSelectedSummary.textContent = "Chưa chọn bộ từ nào";
+          elBtnStartQuiz.disabled = true;
+        } else {
+          elSelectedSummary.textContent = "";
+          const strong1 = document.createElement("strong");
+          strong1.textContent = `${selectedDeckIds.size} bộ`;
+          const strong2 = document.createElement("strong");
+          strong2.textContent = `${merged.length} từ`;
+          elSelectedSummary.append(
+            "Đã chọn ",
+            strong1,
+            " (tổng ",
+            strong2,
+            " sau khi lọc trùng)"
+          );
+          elBtnStartQuiz.disabled = countDistinctMeanings(merged) < 4;
+        }
+
+        elBtnSelectAll.textContent =
+          selectedDeckIds.size === savedDecks.length && savedDecks.length > 0
+            ? "Bỏ chọn tất cả"
+            : "Chọn tất cả";
+      }
+
+      function getSelectedMergedWords() {
+        const all = [];
+        for (const d of savedDecks) {
+          if (selectedDeckIds.has(d.id)) {
+            all.push(...d.words);
+          }
+        }
+        return deduplicateWords(all);
+      }
+
+      function deleteDeck(id) {
+        const next = savedDecks.filter((d) => d.id !== id);
+        selectedDeckIds.delete(id);
+        persistDecks(next);
+        hideAlert();
+        renderLibrary();
+      }
+
+      function clearAllDecks() {
+        if (savedDecks.length === 0) return;
+        selectedDeckIds.clear();
+        persistDecks([]);
+        showAlert("ok", "Đã xóa toàn bộ thư viện bộ từ khỏi trình duyệt.");
+        renderLibrary();
+      }
+
+      // File upload handler
+      async function handleFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (files.length === 0) return;
+
+        let workingDecks = [...savedDecks];
+        const messages = [];
+        const errors = [];
+
+        for (const file of files) {
+          if (!file.name.toLowerCase().endsWith(".json")) {
+            errors.push(`${file.name}: Chỉ hỗ trợ file định dạng .json.`);
+            continue;
+          }
+          if (file.size > MAX_STORAGE_BYTES) {
+            errors.push(
+              `${file.name}: Dung lượng (${formatBytes(file.size)}) vượt quá giới hạn 4 MB.`
+            );
+            continue;
+          }
+
+          let text;
+          try {
+            text = await file.text();
+          } catch (_) {
+            errors.push(`${file.name}: Không đọc được nội dung file.`);
+            continue;
+          }
+
+          if (utf16ByteSize(text) > MAX_STORAGE_BYTES) {
+            errors.push(`${file.name}: Nội dung văn bản vượt quá giới hạn an toàn 4 MB.`);
+            continue;
+          }
+
+          let parsed;
+          try {
+            parsed = JSON.parse(text);
+          } catch (_) {
+            errors.push(`${file.name}: Cú pháp JSON không hợp lệ.`);
+            continue;
+          }
+
+          let cleanDeck;
+          try {
+            const fallbackTitle = file.name.replace(/\.json$/i, "");
+            cleanDeck = validateAndSanitizeDeck(parsed, fallbackTitle);
+          } catch (err) {
+            errors.push(`${file.name}: ${err.message}`);
+            continue;
+          }
+
+          // Nếu trùng title thì cập nhật bộ cũ
+          const existingIdx = workingDecks.findIndex(
+            (d) => d.title === cleanDeck.title
+          );
+          const candidateDecks = [...workingDecks];
+          if (existingIdx >= 0) {
+            cleanDeck.id = candidateDecks[existingIdx].id;
+            candidateDecks[existingIdx] = cleanDeck;
+          } else {
+            candidateDecks.push(cleanDeck);
+          }
+
+          const candidateBytes = utf16ByteSize(JSON.stringify(candidateDecks));
+          if (candidateBytes > MAX_STORAGE_BYTES) {
+            errors.push(
+              `${file.name}: Tổng dung lượng lưu (${formatBytes(candidateBytes)}) vượt mức an toàn 4 MB. Hãy xóa bớt bộ cũ.`
+            );
+            continue;
+          }
+
+          workingDecks = candidateDecks;
+          selectedDeckIds.add(cleanDeck.id);
+          messages.push(
+            existingIdx >= 0
+              ? `Đã cập nhật "${cleanDeck.title}" (${cleanDeck.words.length} từ)`
+              : `Đã thêm "${cleanDeck.title}" (${cleanDeck.words.length} từ)`
+          );
+        }
+
+        if (messages.length > 0) {
+          try {
+            persistDecks(workingDecks);
+          } catch (err) {
+            errors.push(err.message);
+          }
+        }
+
+        renderLibrary();
+
+        if (errors.length > 0 && messages.length > 0) {
+          showAlert("warn", `${messages.join(" • ")} | Lỗi: ${errors.join(" ; ")}`);
+        } else if (errors.length > 0) {
+          showAlert("err", errors.join(" | "));
+        } else if (messages.length > 0) {
+          showAlert("ok", messages.join(" • "));
+        }
+      }
+
+      // Screen switching
+      function showScreen(screen) {
+        activeScreen = screen;
+        elLibraryView.classList.toggle("hidden", screen !== "library");
+        elStatsBar.classList.toggle("hidden", screen !== "quiz");
+        elQuizView.classList.toggle("hidden", screen !== "quiz");
+        elResultView.classList.toggle("hidden", screen !== "result");
+        elBtnEndEarly.classList.toggle("hidden", screen !== "quiz");
+
+        if (screen === "library") {
+          elHeaderSubtitle.textContent =
+            "Tải file JSON lên một lần — tự động lưu để ôn luyện dài hạn";
+          renderLibrary();
+        }
+      }
+
+      // Quiz logic
+      function buildOptionsForWord(targetWord) {
+        const seenMeanings = new Set([targetWord.meaning]);
+        const distractors = [];
+        for (const item of shuffle(sessionPool)) {
+          if (!seenMeanings.has(item.meaning)) {
+            seenMeanings.add(item.meaning);
+            distractors.push({ text: item.meaning, isCorrect: false });
+            if (distractors.length === 3) break;
+          }
+        }
+        return shuffle([
+          { text: targetWord.meaning, isCorrect: true },
+          ...distractors
+        ]);
+      }
+
+      function startQuizWithWords(words, titleSummary, preservePool = false) {
+        if (!preservePool) {
+          sessionPool = [...words];
+        }
+        deck = shuffle(words);
+        currentIndex = 0;
+        attemptedCount = 0;
+        correctFirstTryCount = 0;
+        wrongWords = [];
+
+        hideAlert();
+        elHeaderSubtitle.textContent = titleSummary;
+        showScreen("quiz");
+        renderQuestion();
+      }
+
+      function updateStatsUI() {
+        const total = deck.length;
+        elStatTotal.textContent = String(total);
+        elStatTotal2.textContent = String(total);
+        elStatDone.textContent = String(attemptedCount);
+        elStatCorrect.textContent = String(correctFirstTryCount);
+        const pct = total > 0 ? Math.round((attemptedCount / total) * 100) : 0;
+        elProgressFill.style.width = `${pct}%`;
+      }
+
+      function renderWordHeader() {
+        const word = deck[currentIndex];
+        const showKanji = elKanjiToggle.checked;
+
+        if (showKanji && word.kanji) {
+          elWordDisplay.textContent = word.kanji;
+          elWordSub.textContent = currentSolved ? `Cách đọc: ${word.kana}` : "";
+        } else {
+          elWordDisplay.textContent = word.kana;
+          if (currentSolved && word.kanji) {
+            elWordSub.textContent = `Kanji: ${word.kanji}`;
+          } else {
+            elWordSub.textContent = "";
+          }
+        }
+      }
+
+      function renderQuestion() {
+        const word = deck[currentIndex];
+        currentOptions = buildOptionsForWord(word);
+        selectedOptionIndex = null;
+        wrongOptionIndices = new Set();
+        currentAttempted = false;
+        currentHadMistake = false;
+        currentSolved = false;
+
+        elQuestionNumber.textContent = `Câu ${currentIndex + 1} / ${deck.length}`;
+        if (word.pos) {
+          elWordPos.textContent = word.pos;
+          elWordPos.classList.remove("hidden");
+        } else {
+          elWordPos.textContent = "";
+          elWordPos.classList.add("hidden");
+        }
+
+        renderWordHeader();
+        updateStatsUI();
+
+        elFeedbackBox.className = "feedback";
+        elFeedbackBox.textContent = "";
+
+        elBtnConfirm.classList.remove("hidden");
+        elBtnConfirm.disabled = true;
+        elBtnNext.classList.add("hidden");
+        elBtnNext.textContent =
+          currentIndex === deck.length - 1
+            ? "Xem kết quả (Enter) →"
+            : "Câu tiếp theo (Enter) →";
+
+        renderOptions();
+      }
+
+      function renderOptions() {
+        elOptionsContainer.textContent = "";
+        currentOptions.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+
+          const isWrongPicked = wrongOptionIndices.has(idx);
+          const isCorrectSolved = currentSolved && opt.isCorrect;
+
+          if (isCorrectSolved) {
+            btn.classList.add("correct");
+            btn.disabled = true;
+          } else if (isWrongPicked) {
+            btn.classList.add("wrong");
+            btn.disabled = true;
+          } else if (currentSolved) {
+            btn.disabled = true;
+          } else if (selectedOptionIndex === idx) {
+            btn.classList.add("selected");
+          }
+
+          const keySpan = document.createElement("span");
+          keySpan.className = "opt-key";
+          keySpan.textContent = String(idx + 1);
+
+          const textSpan = document.createElement("span");
+          textSpan.textContent = opt.text;
+
+          btn.appendChild(keySpan);
+          btn.appendChild(textSpan);
+          btn.addEventListener("click", () => selectOption(idx));
+          elOptionsContainer.appendChild(btn);
+        });
+      }
+
+      function selectOption(idx) {
+        if (activeScreen !== "quiz" || currentSolved || wrongOptionIndices.has(idx)) {
+          return;
+        }
+        selectedOptionIndex = idx;
+        elBtnConfirm.disabled = false;
+        renderOptions();
+      }
+
+      function confirmAnswer() {
+        if (activeScreen !== "quiz" || currentSolved || selectedOptionIndex === null) {
+          return;
+        }
+        const chosen = currentOptions[selectedOptionIndex];
+        const word = deck[currentIndex];
+
+        if (!currentAttempted) {
+          currentAttempted = true;
+          attemptedCount += 1;
+        }
+
+        if (chosen.isCorrect) {
+          currentSolved = true;
+          if (!currentHadMistake) {
+            correctFirstTryCount += 1;
+            elFeedbackBox.className = "feedback show ok";
+            elFeedbackBox.textContent =
+              "Chính xác! Bạn trả lời đúng ngay từ lần đầu tiên.";
+          } else {
+            elFeedbackBox.className = "feedback show warn";
+            elFeedbackBox.textContent =
+              "Đúng rồi! (Câu này không tính điểm vì đã chọn sai trước đó — cố gắng nhớ nhé!)";
+          }
+          renderWordHeader();
+          elBtnConfirm.classList.add("hidden");
+          elBtnNext.classList.remove("hidden");
+        } else {
+          if (!currentHadMistake) {
+            currentHadMistake = true;
+            wrongWords.push(word);
+          }
+          wrongOptionIndices.add(selectedOptionIndex);
+          selectedOptionIndex = null;
+          elBtnConfirm.disabled = true;
+
+          elFeedbackBox.className = "feedback show err";
+          elFeedbackBox.textContent =
+            "Chưa đúng rồi! Hãy chọn lại đáp án khác và nhấn Xác nhận (Enter).";
+        }
+
+        updateStatsUI();
+        renderOptions();
+      }
+
+      function goNextQuestion() {
+        if (activeScreen !== "quiz" || !currentSolved) return;
+        if (currentIndex + 1 < deck.length) {
+          currentIndex += 1;
+          renderQuestion();
+        } else {
+          finishQuiz(false);
+        }
+      }
+
+      function finishQuiz(endedEarly) {
+        const total = deck.length;
+        const unanswered = total - attemptedCount;
+        const pct =
+          attemptedCount > 0
+            ? Math.round((correctFirstTryCount / attemptedCount) * 100)
+            : 0;
+
+        showScreen("result");
+
+        elResultTitle.textContent = endedEarly
+          ? "Đã kết thúc sớm"
+          : "Hoàn thành bài kiểm tra!";
+        elScoreDisplay.textContent = `${correctFirstTryCount} / ${attemptedCount}`;
+
+        if (attemptedCount === 0) {
+          elScoreSubtitle.textContent = `Bạn chưa làm câu nào (còn ${unanswered} câu chưa làm).`;
+        } else if (unanswered > 0) {
+          elScoreSubtitle.textContent = `Tỷ lệ đúng ngay lần đầu: ${pct}% — Còn ${unanswered} câu chưa làm.`;
+        } else {
+          elScoreSubtitle.textContent = `Tỷ lệ đúng ngay lần đầu: ${pct}% (đã hoàn thành tất cả ${total} từ).`;
+        }
+
+        elResCorrect.textContent = String(correctFirstTryCount);
+        elResAttempted.textContent = String(attemptedCount);
+        elResUnanswered.textContent = String(unanswered);
+
+        elReviewList.textContent = "";
+        if (wrongWords.length > 0) {
+          elReviewSection.classList.remove("hidden");
+          elBtnRetryWrong.classList.remove("hidden");
+          for (const w of wrongWords) {
+            const li = document.createElement("li");
+            li.className = "review-item";
+
+            const left = document.createElement("span");
+            left.className = "review-word jp";
+            left.textContent = w.kana;
+
+            if (w.kanji) {
+              const kanjiSpan = document.createElement("span");
+              kanjiSpan.className = "review-kanji jp";
+              kanjiSpan.textContent = `(${w.kanji})`;
+              left.appendChild(kanjiSpan);
+            }
+
+            const right = document.createElement("span");
+            right.textContent = w.meaning;
+
+            li.appendChild(left);
+            li.appendChild(right);
+            elReviewList.appendChild(li);
+          }
+        } else {
+          elReviewSection.classList.add("hidden");
+          elBtnRetryWrong.classList.add("hidden");
+        }
+      }
+
+      function moveSelectionByArrow(delta) {
+        if (activeScreen !== "quiz" || currentSolved) return;
+        const available = [];
+        for (let i = 0; i < currentOptions.length; i++) {
+          if (!wrongOptionIndices.has(i)) available.push(i);
+        }
+        if (available.length === 0) return;
+
+        if (selectedOptionIndex === null) {
+          selectOption(delta > 0 ? available[0] : available[available.length - 1]);
+          return;
+        }
+        const pos = available.indexOf(selectedOptionIndex);
+        const nextPos = (pos + delta + available.length) % available.length;
+        selectOption(available[nextPos]);
+      }
+
+      // Events
+      elDropzone.addEventListener("click", () => elFileInput.click());
+      elDropzone.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          elFileInput.click();
+        }
+      });
+
+      elDropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        elDropzone.classList.add("dragover");
+      });
+
+      elDropzone.addEventListener("dragleave", () => {
+        elDropzone.classList.remove("dragover");
+      });
+
+      elDropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        elDropzone.classList.remove("dragover");
+        if (e.dataTransfer && e.dataTransfer.files) {
+          handleFiles(e.dataTransfer.files);
+        }
+      });
+
+      elFileInput.addEventListener("change", () => {
+        handleFiles(elFileInput.files);
+        elFileInput.value = "";
+      });
+
+      elBtnSelectAll.addEventListener("click", () => {
+        if (selectedDeckIds.size === savedDecks.length) {
+          selectedDeckIds.clear();
+        } else {
+          savedDecks.forEach((d) => selectedDeckIds.add(d.id));
+        }
+        renderLibrary();
+      });
+
+      elBtnClearAll.addEventListener("click", clearAllDecks);
+
+      elBtnStartQuiz.addEventListener("click", () => {
+        const merged = getSelectedMergedWords();
+        if (countDistinctMeanings(merged) < 4) {
+          showAlert("err", "Cần ít nhất 4 từ có nghĩa khác nhau để bắt đầu.");
+          return;
+        }
+        const titles = savedDecks
+          .filter((d) => selectedDeckIds.has(d.id))
+          .map((d) => d.title);
+        const summary =
+          titles.length === 1
+            ? titles[0]
+            : `Ôn tổng hợp ${titles.length} bộ (${merged.length} từ)`;
+        startQuizWithWords(merged, summary, false);
+      });
+
+      elBtnConfirm.addEventListener("click", confirmAnswer);
+      elBtnNext.addEventListener("click", goNextQuestion);
+      elBtnEndEarly.addEventListener("click", () => finishQuiz(true));
+
+      elBtnBackLibrary.addEventListener("click", () => showScreen("library"));
+      elBtnRestart.addEventListener("click", () => {
+        startQuizWithWords(sessionPool, elHeaderSubtitle.textContent, true);
+      });
+      elBtnRetryWrong.addEventListener("click", () => {
+        if (wrongWords.length > 0) {
+          startQuizWithWords(
+            wrongWords,
+            `Ôn lại ${wrongWords.length} từ làm sai`,
+            true
+          );
+        }
+      });
+
+      elKanjiToggle.addEventListener("change", () => {
+        if (activeScreen === "quiz") renderWordHeader();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (activeScreen !== "quiz") return;
+        if (e.key >= "1" && e.key <= "4") {
+          e.preventDefault();
+          selectOption(Number(e.key) - 1);
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          moveSelectionByArrow(1);
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          moveSelectionByArrow(-1);
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          if (currentSolved) {
+            goNextQuestion();
+          } else if (selectedOptionIndex !== null) {
+            confirmAnswer();
+          }
+        }
+      });
+
+      // Init
+      loadDecksFromStorage();
+      if (savedDecks.length > 0) {
+        savedDecks.forEach((d) => selectedDeckIds.add(d.id));
+      }
+      showScreen("library");
+    })();
+  </script>
+</body>
+</html>
